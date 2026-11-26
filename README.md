@@ -1,98 +1,80 @@
 # Password Policy Analyzer
 
-A beginner Python security automation project developed during my Cyber Security Engineering studies. It checks a simulated password against a fictional policy and reports every unmet requirement.
+This is a small Python project I made during my Cyber Security Engineering course. It checks whether a simulated password meets a fictional password policy.
 
-## Features
+## What the program checks
 
-- Hidden terminal input using `getpass` where supported.
-- Checks length, uppercase, lowercase, digits and a defined set of special characters.
-- Reports each check, the password length, all violations and their count.
-- Displays `COMPLIANT` or `NON-COMPLIANT`.
-- Uses only the Python standard library.
-- Does not print the entered password, write it to a file or transmit it externally.
+The password must have:
+- At least 15 characters.
+- At least one uppercase letter.
+- At least one lowercase letter.
+- At least one digit.
+- At least one special character from: `!@#$%^&*()-_+=?`
 
-## Training policy
+The program shows the result of each check, lists the missing requirements and displays COMPLIANT or NON-COMPLIANT.
 
-| Requirement | Rule |
-| --- | --- |
-| Length | At least 15 characters |
-| Uppercase | At least one uppercase letter |
-| Lowercase | At least one lowercase letter |
-| Digit | At least one digit |
-| Special character | At least one character from `!@#$%^&*()-_+=?` |
+## How to run it
 
-The character checks use Python's Unicode-aware `isupper()`, `islower()` and `isdigit()` methods. Characters outside the special-character set do not satisfy the special-character requirement; they are not otherwise rejected.
+You need Python 3. No extra packages are needed.
 
-## Run
-
-Requires Python 3. No additional packages are needed.
+Open a terminal in the project folder and run:
 
 ```bash
 python password_analyzer.py
 ```
 
-On macOS or Linux, use `python3` if required. Run in a terminal and enter a **fictional test password** when prompted. Input is normally hidden; some environments may warn or echo input when hidden input is unsupported.
+Use `python3` instead if needed on your system.
 
-## Example report
+Enter a fictional password when asked and press Enter. The characters are normally hidden because the program uses getpass().
 
-For the fictional input `abc`, the program reports:
+## How it works
 
-```text
-POLICY CHECK RESULTS
-Password length: 3
-Length requirement: False
-Contains uppercase: False
-Contains lowercase: True
-Contains digit: False
-Contains special character: False
+I used boolean variables to keep track of uppercase letters, lowercase letters, digits and special characters. They start as False.
 
-Number of findings: 4
-- Minimum length requirement not met
-- Uppercase character missing
-- Digit missing
-- Required special character missing
-Overall policy status: NON-COMPLIANT
-```
+A for-loop checks each character in the password. When it finds one of the required character types, it changes the matching variable to True.
 
-## Program logic
+Separate if-statements add missing requirements to a list called findings. I used separate checks because a password can fail more than one requirement.
 
-1. Read a simulated password.
-2. Initialize four boolean flags to `False`.
-3. Use a `for` loop to examine each character and update the flags.
-4. Compare the length with `MIN_LENGTH`.
-5. Use independent `if` statements to collect all violations in `findings`.
-6. Print the results and derive the overall status from the number of findings.
+The program then prints the findings and their count. If there are no findings, the result is COMPLIANT.
 
-## Verification cases
+## Testing
 
-These public examples are for testing only and must never be used as real passwords. The table documents the expected behavior and can be used to reproduce the checks.
+I tested fictional passwords with different lengths and character types. I also tested empty input and passwords with exactly 14 and 15 characters.
 
-| Simulated input | Expected missing requirements | Findings | Expected status |
-| --- | --- | ---: | --- |
-| `abc` | Length, uppercase, digit, special | 4 | NON-COMPLIANT |
-| `abcdefghijklmnop` | Uppercase, digit, special | 3 | NON-COMPLIANT |
-| `ABCDEFGHIJKLMNOP` | Lowercase, digit, special | 3 | NON-COMPLIANT |
-| `ExampleTraining123` | Special | 1 | NON-COMPLIANT |
-| `exampletraining123!` | Uppercase | 1 | NON-COMPLIANT |
-| `ExampleTraining1!` | None | 0 | COMPLIANT |
-| `Abcdefghijkl1!` (14 characters) | Length | 1 | NON-COMPLIANT |
-| `Abcdefghijklm1!` (15 characters) | None | 0 | COMPLIANT |
-| Empty input | All five requirements | 5 | NON-COMPLIANT |
+| Test input | Expected findings | Expected result |
+| --- | --- | --- |
+| `abc` | Length, uppercase, digit and special character | NON-COMPLIANT |
+| `abcdefghijklmnop` | Uppercase, digit and special character | NON-COMPLIANT |
+| `ABCDEFGHIJKLMNOP` | Lowercase, digit and special character | NON-COMPLIANT |
+| `ExampleTraining123` | Special character | NON-COMPLIANT |
+| `exampletraining123!` | Uppercase | NON-COMPLIANT |
+| `ExampleTraining1!` | None | COMPLIANT |
+| `Abcdefghijkl1!` — 14 characters | Length | NON-COMPLIANT |
+| `Abcdefghijklm1!` — 15 characters | None | COMPLIANT |
+| Empty input | All five requirements | NON-COMPLIANT |
 
-The exercise also temporarily changes `MIN_LENGTH` to 18: `ExampleTraining1!` (17 characters) must fail only the length check, while `ExampleTraining12!` (18 characters) must pass all checks. Restore the value to 15 afterwards.
+The results matched the expected findings.
 
-## What I practiced
+I also temporarily changed the minimum length to 18. A 17-character example failed the length check, while an 18-character example with all required character types passed. Afterwards, I changed the minimum length back to 15.
 
-- Variables, booleans, strings and lists.
-- Character methods, membership checks and comparisons.
-- Loops, independent conditions and indentation.
-- Collecting findings with `append()`.
-- Boundary testing, empty input and debugging.
+## What I learned
+
+In this project, I practiced:
+- Variables and boolean values.
+- For-loops and if-statements.
+- Checking characters in a string.
+- Adding findings to a list with append().
+- Testing boundary values.
+- Reading error messages and fixing indentation.
+
+One issue I had was putting code inside the wrong block. Fixing this helped me understand why indentation matters in Python.
 
 ## Limitations
 
-This is an educational policy checker, not a password-strength estimator or production authentication tool. Passing these fictional rules does not establish that a password is secure. The program does not check predictability, reuse, breached passwords, password storage, MFA or login rate limits. The input remains in process memory while the program runs; secure memory erasure is not implemented.
+This program only checks the rules from the exercise. A password that passes can still be predictable, reused or exposed in a data breach.
+
+It is a learning project and should only be used with fictional passwords. The program does not print the password, save it to a file or send it anywhere.
 
 ## AI assistance
 
-I used AI to explain Python concepts, help structure the script and review errors. I built and ran the program step by step in VS Code, corrected indentation and initialization issues, and compared outputs with expected results. This repository presents the project as a learning exercise.
+I used AI to help me understand errors. I worked through the program step by step in VS Code and checked the results with test inputs.
